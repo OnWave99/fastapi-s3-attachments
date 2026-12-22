@@ -44,10 +44,22 @@ services:
       # Use the Let's Encrypt resolver
       - traefik.http.routers.adminer-https.tls.certresolver=le
 
+  minio:
+    restart: always
+    labels:
+      # Send HTTPS traffic for the S3 API subdomain to MinIO (presigned upload and download URLs).
+      - traefik.http.routers.minio-https.rule=Host(`s3.${DOMAIN:?Variable not set}`)
+      - traefik.http.routers.minio-https.entrypoints=https
+      - traefik.http.routers.minio-https.tls=true
+      # Use the Let's Encrypt resolver
+      - traefik.http.routers.minio-https.tls.certresolver=le
+
   backend:
     restart: always
     environment:
       FRONTEND_HOST: https://${DOMAIN:?Variable not set}
+      # Sign presigned URLs with the host that clients use.
+      S3_PUBLIC_ENDPOINT_URL: https://s3.${DOMAIN:?Variable not set}
     labels:
       # Route HTTPS traffic for this domain
       - traefik.http.routers.backend-https.rule=Host(`${DOMAIN:?Variable not set}`)

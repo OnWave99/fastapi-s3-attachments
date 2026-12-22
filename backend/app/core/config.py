@@ -39,6 +39,16 @@ class Settings(BaseSettings):
                 return database_url.replace(scheme, "postgresql+psycopg://", 1)
         return database_url
 
+    S3_ENDPOINT_URL: str
+    # Only signs URLs for clients. If not set, S3_ENDPOINT_URL is used.
+    S3_PUBLIC_ENDPOINT_URL: str | None = None
+    S3_ACCESS_KEY: str
+    S3_SECRET_KEY: str
+    S3_BUCKET: str = "app-attachments"
+    S3_REGION: str = "us-east-1"
+    ATTACHMENT_MAX_BYTES: int = 10 * 1024 * 1024
+    ATTACHMENT_MAX_PER_ITEM: int = 20
+
     SMTP_TLS: bool = True
     SMTP_SSL: bool = False
     SMTP_PORT: int = 587
@@ -81,6 +91,7 @@ class Settings(BaseSettings):
         self._check_default_secret("SECRET_KEY", self.SECRET_KEY)
         for host in self.DATABASE_URL.hosts():
             self._check_default_secret("DATABASE_URL password", host["password"])
+        self._check_default_secret("S3_SECRET_KEY", self.S3_SECRET_KEY)
         self._check_default_secret(
             "FIRST_SUPERUSER_PASSWORD", self.FIRST_SUPERUSER_PASSWORD
         )

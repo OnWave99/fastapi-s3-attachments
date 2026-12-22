@@ -43,7 +43,11 @@ Generate and set secure values for the database password, token signing key, and
 export POSTGRES_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 export FIRST_SUPERUSER_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export S3_ACCESS_KEY=app-storage
+export S3_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 ```
+
+The MinIO service in the stack stores item attachments. Its S3 API is at `s3.${DOMAIN}`. Point this subdomain to the server too.
 
 To use an authenticated email provider, also set `SMTP_PASSWORD`.
 
@@ -82,11 +86,14 @@ To enable emails, add these optional repository variables:
 
 To enable Sentry, add the optional `SENTRY_DSN` repository variable.
 
+Add the `S3_ACCESS_KEY` repository variable (the MinIO user name).
+
 Add these repository secrets:
 
 * `POSTGRES_PASSWORD`
 * `SECRET_KEY`
 * `FIRST_SUPERUSER_PASSWORD`
+* `S3_SECRET_KEY`
 
 To use an authenticated email provider, add the optional `SMTP_PASSWORD` repository secret.
 

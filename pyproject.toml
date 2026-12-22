@@ -30,3 +30,7 @@ extend-ignore-re = [
 
 [tool.typos.default.extend-identifiers]
 alls = "alls"
+
+[[tool.mypy.overrides]]
+module = ["filetype"]
+ignore_missing_imports = true

@@ -31,6 +31,30 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Variable not set}
       - POSTGRES_DB=app
 
+  minio:
+    # Docker Hub does not publish minio/minio now. chainguard/minio is a source build of MinIO.
+    # The free Chainguard tier publishes only `latest`, so the digest is pinned (MinIO RELEASE.2026-12-21T00-09-29Z).
+    image: chainguard/minio:latest@sha256:c20251e189233dc49ed79646784d8ffa01ce5571f9a77754d2a53af0447ab904
+    command: server /data --console-address ":9001"
+    healthcheck:
+      # The image has no curl or mc. Use bash to check the liveness endpoint.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /minio/health/live HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r line <&3 && [[ $$line == *200* ]]"]
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      timeout: 5s
+    volumes:
+      - app-minio-data:/data
+    environment:
+      - MINIO_ROOT_USER=${S3_ACCESS_KEY:?Variable not set}
+      - MINIO_ROOT_PASSWORD=${S3_SECRET_KEY:?Variable not set}
+    labels:
+      # Publish the S3 API (not the console), so that clients can use presigned URLs.
+      - traefik.enable=true
+      - traefik.http.services.minio.loadbalancer.server.port=9000
+      - traefik.http.routers.minio-http.rule=Host(`s3.${DOMAIN:-localhost}`)
+      - traefik.http.routers.minio-http.entrypoints=http
+
   adminer:
     image: adminer
     depends_on:
@@ -52,6 +76,8 @@ services:
       db:
         condition: service_healthy
         restart: true
+      minio:
+        condition: service_healthy
     environment:
       PROJECT_NAME: ${PROJECT_NAME:?Variable not set}
       SECRET_KEY: ${SECRET_KEY:?Variable not set}
@@ -63,6 +89,11 @@ services:
       EMAILS_FROM_EMAIL: ${EMAILS_FROM_EMAIL}
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Variable not set}@db:5432/app
       SENTRY_DSN: ${SENTRY_DSN:-}
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_PUBLIC_ENDPOINT_URL: ${S3_PUBLIC_ENDPOINT_URL:-http://localhost:9000}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Variable not set}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Variable not set}
+      S3_BUCKET: ${S3_BUCKET:-app-attachments}
       # Keep idle connections open longer than Traefik's 90-second timeout.
       FASTAPI_TIMEOUT_KEEP_ALIVE: ${FASTAPI_TIMEOUT_KEEP_ALIVE:-100}
 
@@ -88,3 +119,4 @@ services:
 
 volumes:
   app-db-data:
+  app-minio-data:

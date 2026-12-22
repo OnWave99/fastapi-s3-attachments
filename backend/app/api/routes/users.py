@@ -8,8 +8,10 @@ from app import crud
 from app.api.deps import (
     CurrentUser,
     SessionDep,
+    StorageDep,
     get_current_active_superuser,
 )
+from app.attachments import service
 from app.core.config import settings
 from app.core.security import get_password_hash, verify_password
 from app.models import (
@@ -130,7 +132,9 @@ def read_user_me(current_user: CurrentUser) -> Any:
 
 
 @router.delete("/me", response_model=Message)
-def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Any:
+def delete_user_me(
+    session: SessionDep, storage: StorageDep, current_user: CurrentUser
+) -> Any:
     """
     Delete own user.
     """
@@ -138,8 +142,12 @@ def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Any:
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
+    item_ids = list(
+        session.exec(select(Item.id).where(Item.owner_id == current_user.id)).all()
+    )
     session.delete(current_user)
     session.commit()
+    service.delete_item_files(storage, item_ids)
     return Message(message="User deleted successfully")
 
 
@@ -213,7 +221,10 @@ def update_user(
 
 @router.delete("/{user_id}", dependencies=[Depends(get_current_active_superuser)])
 def delete_user(
-    session: SessionDep, current_user: CurrentUser, user_id: uuid.UUID
+    session: SessionDep,
+    storage: StorageDep,
+    current_user: CurrentUser,
+    user_id: uuid.UUID,
 ) -> Message:
     """
     Delete a user.
@@ -225,8 +236,10 @@ def delete_user(
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
+    item_ids = list(session.exec(select(Item.id).where(Item.owner_id == user_id)).all())
     statement = delete(Item).where(col(Item.owner_id) == user_id)
     session.exec(statement)
     session.delete(user)
     session.commit()
+    service.delete_item_files(storage, item_ids)
     return Message(message="User deleted successfully")

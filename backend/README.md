@@ -75,15 +75,17 @@ If you use GitHub Actions, the tests will run automatically.
 If your stack is already up and you just want to run the tests, you can use:
 
 ```bash
-docker compose exec backend bash scripts/tests-start.sh
+docker compose exec -e S3_PUBLIC_ENDPOINT_URL=http://minio:9000 backend bash scripts/tests-start.sh
 ```
+
+The tests upload files through presigned URLs. These URLs must use the MinIO host that the container can reach (`minio:9000`), not `localhost`.
 
 The `/app/backend/scripts/tests-start.sh` script calls `pytest`. If you need to pass extra arguments to `pytest`, you can pass them to that command and they will be forwarded.
 
 For example, to stop on first error:
 
 ```bash
-docker compose exec backend bash scripts/tests-start.sh -x
+docker compose exec -e S3_PUBLIC_ENDPOINT_URL=http://minio:9000 backend bash scripts/tests-start.sh -x
 ```
 
 ### Test Coverage

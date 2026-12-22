@@ -16,6 +16,9 @@ jobs:
       PUBLISH_COVERAGE: >-
         ${{ github.event.repository.visibility == 'public' &&
         (github.repository == 'fastapi/full-stack-fastapi-template' || vars.ARTIFACT_VIEWER_ENABLED == 'true') }}
+      # compose.override.yml publishes MinIO on the runner host.
+      S3_ENDPOINT_URL: http://localhost:9000
+      S3_PUBLIC_ENDPOINT_URL: http://localhost:9000
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -30,7 +33,7 @@ jobs:
         with:
           version: "latest-known"
       - run: docker compose down -v --remove-orphans
-      - run: docker compose up -d --wait db mailpit
+      - run: docker compose up -d --wait db mailpit minio
       - name: Migrate DB
         run: uv run bash scripts/prestart.sh
         working-directory: backend

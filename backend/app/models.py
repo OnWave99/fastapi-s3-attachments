@@ -2,6 +2,7 @@ import uuid
 from datetime import UTC, datetime
 
 from pydantic import EmailStr
+from sqlalchemy import DateTime
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -91,6 +92,9 @@ class Item(ItemBase, table=True):
         foreign_key="user.id", nullable=False, ondelete="CASCADE"
     )
     owner: User | None = Relationship(back_populates="items")
+    attachments: list[Attachment] = Relationship(
+        back_populates="item", cascade_delete=True
+    )
 
 
 # Properties to return via API, id is always required
@@ -103,6 +107,67 @@ class ItemPublic(ItemBase):
 class ItemsPublic(SQLModel):
     data: list[ItemPublic]
     count: int
+
+
+# Properties to receive on attachment presign
+class AttachmentCreate(SQLModel):
+    filename: str = Field(min_length=1)
+    content_type: str = Field(min_length=1, max_length=100)
+
+
+# Database model, database table inferred from class name
+class Attachment(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    item_id: uuid.UUID = Field(
+        foreign_key="item.id", nullable=False, ondelete="CASCADE", index=True
+    )
+    filename: str = Field(max_length=255)
+    declared_content_type: str = Field(max_length=100)
+    content_type: str | None = Field(default=None, max_length=100)
+    size: int | None = None
+    has_thumbnail: bool = False
+    # "pending", "processing", "ready" or "rejected"
+    status: str = Field(default="pending", max_length=20)
+    rejection_reason: str | None = Field(default=None, max_length=255)
+    # When a confirm claimed the row. Set only while the status is "processing".
+    processing_started_at: datetime | None = Field(
+        default=None, sa_type=DateTime(timezone=True)
+    )
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc, sa_type=DateTime(timezone=True)
+    )
+    item: Item | None = Relationship(back_populates="attachments")
+
+
+class AttachmentPublic(SQLModel):
+    id: uuid.UUID
+    filename: str
+    content_type: str | None
+    size: int | None
+    status: str
+    created_at: datetime
+
+
+class AttachmentListItem(SQLModel):
+    id: uuid.UUID
+    filename: str
+    content_type: str | None
+    size: int | None
+    created_at: datetime
+    download_url: str
+    thumbnail_url: str | None = None
+
+
+class AttachmentsPublic(SQLModel):
+    data: list[AttachmentListItem]
+    count: int
+
+
+class AttachmentUploadPublic(SQLModel):
+    attachment_id: uuid.UUID
+    upload_url: str
+    fields: dict[str, str]
+    expires_at: datetime
 
 
 # Generic message

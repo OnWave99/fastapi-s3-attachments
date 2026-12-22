@@ -26,6 +26,30 @@ To enable emails, add these optional environment variables with values from your
 
 To enable Sentry, configure `SENTRY_DSN`.
 
+Item attachments need an S3-compatible bucket from a provider that supports S3 presigned POST uploads, for example AWS S3 or a hosted MinIO. FastAPI Cloud does not supply one. Add:
+
+* `S3_ENDPOINT_URL`: The provider's S3 API URL.
+* `S3_ACCESS_KEY`: The access key ID.
+* `S3_BUCKET` and `S3_REGION`: Optional, default `app-attachments` and `us-east-1`.
+* `S3_PUBLIC_ENDPOINT_URL`: Optional, only if clients use a different URL for the bucket than the backend.
+
+Browsers upload files directly to the bucket with a presigned POST, so the bucket needs a CORS rule. Allow `POST` from the URL of your frontend (`FRONTEND_HOST`). Add `GET` if the frontend reads files with `fetch`. For example, for AWS S3:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://dashboard.example.com"],
+    "AllowedMethods": ["POST", "GET"],
+    "AllowedHeaders": ["*"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+The access key needs these permissions on the bucket: read, write and delete objects, list objects, read and write the lifecycle configuration, and create the bucket if it does not exist.
+
+The MinIO service of the Docker Compose deployment accepts requests from all origins, so it needs no CORS rule.
+
 ### Secrets
 
 Add these required values and mark them as secrets:
@@ -33,6 +57,7 @@ Add these required values and mark them as secrets:
 * `SECRET_KEY`: A secret key used to sign security tokens.
 * `FIRST_SUPERUSER_PASSWORD`: The password of the first superuser.
 * `DATABASE_URL`: The PostgreSQL connection URL, configured automatically when using a database integration.
+* `S3_SECRET_KEY`: The S3 secret access key.
 
 To enable emails with an authenticated provider, add `SMTP_PASSWORD` as a secret.
 
@@ -59,19 +84,23 @@ The workflow runs database migrations and creates the first superuser before dep
 
 * `PROJECT_NAME`
 * `FIRST_SUPERUSER`
+* `S3_ENDPOINT_URL`
+* `S3_ACCESS_KEY`
+* `S3_BUCKET` and `S3_REGION` (optional)
 
 Add these repository secrets:
 
 * `DATABASE_URL`
 * `SECRET_KEY`
 * `FIRST_SUPERUSER_PASSWORD`
+* `S3_SECRET_KEY`
 
 Use the same values configured in FastAPI Cloud. For `DATABASE_URL`, use the connection URL from your database provider. The database must be reachable from GitHub-hosted runners so the preparation step can connect to it.
 
 The deployment workflow performs these steps:
 
 1. Installs and builds the frontend into `backend/app/frontend`.
-2. Runs `backend/scripts/prestart.sh` to apply database migrations and create the first superuser.
+2. Runs `backend/scripts/prestart.sh` to apply database migrations, create the first superuser, and create the attachments bucket.
 3. Deploys the project with `uv run fastapi deploy`.
 
 ## URLs

@@ -3,6 +3,9 @@
 [![Test Docker Compose](../../actions/workflows/test-docker-compose.yml/badge.svg)](../../actions/workflows/test-docker-compose.yml)
 [![Test Backend](../../actions/workflows/test-backend.yml/badge.svg)](../../actions/workflows/test-backend.yml)
 
+> [!NOTE]
+> **Item Attachments:** This project extends `fastapi/full-stack-fastapi-template` with direct-to-S3 item file attachments (presigned POST uploads, magic-byte validation, EXIF stripping, WebP thumbnails, and cascade cleanup) in the backend. See [ATTACHMENTS.md](ATTACHMENTS.md) for the API, architecture, local setup, and test instructions.
+
 ## Technology Stack and Features
 
 - ⚡ [**FastAPI**](https://fastapi.tiangolo.com) for the Python backend API.

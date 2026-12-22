@@ -5,6 +5,122 @@ export type ClientOptions = {
 };
 
 /**
+ * AttachmentCreate
+ */
+export type AttachmentCreate = {
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Content Type
+     */
+    content_type: string;
+};
+
+/**
+ * AttachmentListItem
+ */
+export type AttachmentListItem = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Content Type
+     */
+    content_type: string | null;
+    /**
+     * Size
+     */
+    size: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Download Url
+     */
+    download_url: string;
+    /**
+     * Thumbnail Url
+     */
+    thumbnail_url?: string | null;
+};
+
+/**
+ * AttachmentPublic
+ */
+export type AttachmentPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Content Type
+     */
+    content_type: string | null;
+    /**
+     * Size
+     */
+    size: number | null;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * AttachmentUploadPublic
+ */
+export type AttachmentUploadPublic = {
+    /**
+     * Attachment Id
+     */
+    attachment_id: string;
+    /**
+     * Upload Url
+     */
+    upload_url: string;
+    /**
+     * Fields
+     */
+    fields: {
+        [key: string]: string;
+    };
+    /**
+     * Expires At
+     */
+    expires_at: string;
+};
+
+/**
+ * AttachmentsPublic
+ */
+export type AttachmentsPublic = {
+    /**
+     * Data
+     */
+    data: Array<AttachmentListItem>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * Body_login-login_access_token
  */
 export type Body_login_login_access_token = {
@@ -920,6 +1036,134 @@ export type itemsUpdateItemResponses = {
 };
 
 export type itemsUpdateItemResponse = itemsUpdateItemResponses[keyof itemsUpdateItemResponses];
+
+export type attachmentsListAttachmentsData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/items/{id}/attachments';
+};
+
+export type attachmentsListAttachmentsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type attachmentsListAttachmentsError = attachmentsListAttachmentsErrors[keyof attachmentsListAttachmentsErrors];
+
+export type attachmentsListAttachmentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AttachmentsPublic;
+};
+
+export type attachmentsListAttachmentsResponse = attachmentsListAttachmentsResponses[keyof attachmentsListAttachmentsResponses];
+
+export type attachmentsCreateAttachmentUploadData = {
+    body: AttachmentCreate;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/items/{id}/attachments';
+};
+
+export type attachmentsCreateAttachmentUploadErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type attachmentsCreateAttachmentUploadError = attachmentsCreateAttachmentUploadErrors[keyof attachmentsCreateAttachmentUploadErrors];
+
+export type attachmentsCreateAttachmentUploadResponses = {
+    /**
+     * Successful Response
+     */
+    200: AttachmentUploadPublic;
+};
+
+export type attachmentsCreateAttachmentUploadResponse = attachmentsCreateAttachmentUploadResponses[keyof attachmentsCreateAttachmentUploadResponses];
+
+export type attachmentsConfirmAttachmentData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+        /**
+         * Attachment Id
+         */
+        attachment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/items/{id}/attachments/{attachment_id}/confirm';
+};
+
+export type attachmentsConfirmAttachmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type attachmentsConfirmAttachmentError = attachmentsConfirmAttachmentErrors[keyof attachmentsConfirmAttachmentErrors];
+
+export type attachmentsConfirmAttachmentResponses = {
+    /**
+     * Successful Response
+     */
+    200: AttachmentPublic;
+};
+
+export type attachmentsConfirmAttachmentResponse = attachmentsConfirmAttachmentResponses[keyof attachmentsConfirmAttachmentResponses];
+
+export type attachmentsDeleteAttachmentData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+        /**
+         * Attachment Id
+         */
+        attachment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/items/{id}/attachments/{attachment_id}';
+};
+
+export type attachmentsDeleteAttachmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type attachmentsDeleteAttachmentError = attachmentsDeleteAttachmentErrors[keyof attachmentsDeleteAttachmentErrors];
+
+export type attachmentsDeleteAttachmentResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type attachmentsDeleteAttachmentResponse = attachmentsDeleteAttachmentResponses[keyof attachmentsDeleteAttachmentResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

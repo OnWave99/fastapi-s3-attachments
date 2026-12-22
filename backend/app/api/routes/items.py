@@ -4,7 +4,8 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from sqlmodel import col, func, select
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, StorageDep
+from app.attachments import service
 from app.models import Item, ItemCreate, ItemPublic, ItemsPublic, ItemUpdate, Message
 
 router = APIRouter(prefix="/items", tags=["items"])
@@ -98,7 +99,7 @@ def update_item(
 
 @router.delete("/{id}")
 def delete_item(
-    session: SessionDep, current_user: CurrentUser, id: uuid.UUID
+    session: SessionDep, storage: StorageDep, current_user: CurrentUser, id: uuid.UUID
 ) -> Message:
     """
     Delete an item.
@@ -110,4 +111,5 @@ def delete_item(
         raise HTTPException(status_code=403, detail="Not enough permissions")
     session.delete(item)
     session.commit()
+    service.delete_item_files(storage, [id])
     return Message(message="Item deleted successfully")
