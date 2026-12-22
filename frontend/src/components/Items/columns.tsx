@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard"
 import { cn } from "@/lib/utils"
 import { ItemActionsMenu } from "./ItemActionsMenu"
+import { ItemAttachments } from "./ItemAttachments"
 
 function CopyId({ id }: { id: string }) {
   const [copiedText, copy] = useCopyToClipboard()
@@ -66,7 +67,8 @@ export const columns: ColumnDef<DataTableFeatures, ItemPublic>[] = [
     id: "actions",
     header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => (
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-1">
+        <ItemAttachments item={row.original} />
         <ItemActionsMenu item={row.original} />
       </div>
     ),

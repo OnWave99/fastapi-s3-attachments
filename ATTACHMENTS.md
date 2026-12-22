@@ -1,8 +1,8 @@
 # Item Attachments
 
-This project is based on `fastapi/full-stack-fastapi-template` and adds direct-to-S3 file attachments to items (backend only; the frontend UI is out of scope).
+This project is based on `fastapi/full-stack-fastapi-template` and adds full-stack direct-to-S3 file attachments to items (FastAPI backend + React upload UI + Playwright E2E tests).
 
-`README.md` is the original template README. This document covers the attachments feature.
+`README.md` gives the high-level overview. This document covers the detailed API reference, local test commands, and known limits.
 
 ## What It Does
 
@@ -114,6 +114,8 @@ To run the test suite inside Docker Compose instead, see [backend/README.md](bac
 | [backend/app/attachments/service.py](backend/app/attachments/service.py) | Upload lifecycle, concurrency/claiming, and cleanup |
 | [backend/app/attachments/processing.py](backend/app/attachments/processing.py) | Pure file validation, filename sanitization, and image processing |
 | [backend/app/core/storage.py](backend/app/core/storage.py) | S3/MinIO storage wrapper (only module importing `boto3`) |
+| [frontend/src/components/Items/ItemAttachments.tsx](frontend/src/components/Items/ItemAttachments.tsx) | React drag-and-drop upload dialog, progress bar, and thumbnail list |
+| [frontend/tests/attachments.spec.ts](frontend/tests/attachments.spec.ts) | Playwright browser E2E test against real MinIO |
 | [prds/001-item-attachments.md](prds/001-item-attachments.md) | Requirements, implementation decisions, and system limits |
 | [issues/](issues/) | Vertical-slice breakdown used to build the feature |
 
